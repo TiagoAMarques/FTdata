@@ -1,0 +1,696 @@
+---
+title: "Script for the manuscript 'Climate-driven warming disrupts the symbiosis of bobtail squid *Euprymna scolopes* and the luminous bacterium *Vibrio fischeri*' "
+author: "Otjacques E., Jatico B., Marques T.A., Xavier J.C., Ruby E., McFall-Ngai M., Rosa R."
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+library(dplyr) 
+library(ggplot2) 
+library(heatwaveR) 
+library(tidync) 
+library(doParallel) 
+library(RmarineHeatWaves)
+library(MASS)
+library(lattice)
+library(mgcv)
+library(lme4)
+library(plyr)
+library(hglm) 
+library(effects)
+library(lmerTest) 
+library(glmmTMB)
+library(car)
+library(predictmeans) 
+library(multcomp) 
+library(ggthemes)
+library(forcats)
+library(hrbrthemes)
+library(viridis)
+library(r2glmm)
+library(ggeffects)
+library(sjmisc)
+library(sjPlot)
+require(survival)
+require(psych)
+require(survminer)
+library(coxme)
+library(performance)
+library(emmeans)
+library(patchwork)
+library(TSHRC)
+library(ComparisonSurv)
+library(DHARMa)
+library(scales)
+```
+
+# 1. Climatology Model
+
+This analysis allows to assess the predicted temperatures for a given year and thresholds of marine heatwaves, based on a 31-year dataset. 
+This model follows the definition offered by Hobday et al. (2018).
+
+```{r}
+# Upload data table of temperature
+tbl <- read.table("Oahu_copernicus.csv", header = T, skip = 2, sep = ";")
+tbl$time <- as.Date(tbl$time, "%d/%m/%Y")
+colnames(tbl) <- c('t','temp')
+data <- make_whole(tbl, x = t, y = temp)
+
+# Check Data
+summary(data) # doy = day of year, t = date, temp = temperature (ºC)
+str(data)
+max(tbl$temp) ##
+mean(tbl$temp) ## 
+```
+
+Data exploration of the sea surface temperatures (SSTs)
+```{r}
+# SST across the years
+plot(data$t, data$temp)
+
+# SST across the year (seasonal variation  for the last 17 years)
+temp_doy <- plot(data$doy, data$temp)
+
+#### Create time series ####
+ts <- ts2clm(tbl, climatologyPeriod = c("1993-03-01", "2024-02-29"))
+ts 
+
+### Detect marine heatwaves
+mhw <- detect_event(ts)
+
+### Yearly means for events
+out <- block_average(mhw, x = t, y = temp, report = "full")    
+
+### Plot events per year
+out[is.na(out)] <- 0
+ggplot(data = out, aes(x = year, y = count)) +
+  geom_point(colour = "salmon") +
+  geom_line() +
+  labs(x = "Year", y = "Number of marine heatwaves")
+
+
+### Plot total number of days of MHW  per year
+ggplot(data = out, aes(x = year, y = total_days)) +
+  geom_point(colour = "salmon") +
+  geom_line() +
+  labs(x = "Year", y = "Total duration of marine heatwaves (days)")
+
+
+#### Category 
+cat <- category(mhw, S = FALSE, name = "Heatwave")
+cat
+top_mhw <- tail(cat)  
+top_mhw
+```
+
+Creation of the Climatology graph (From 01-03-2022 to 29-02-2024) and acquisition of the predicted values
+```{r}
+# Create category breaks and select slice of data.frame
+clim_cat <- mhw$climatology %>%
+  dplyr::mutate(diff = thresh - seas,
+                thresh_2x = thresh + diff,
+                thresh_3x = thresh_2x + diff,
+                thresh_4x = thresh_3x + diff)%>% 
+  dplyr::slice(10593:11323) # start date: 2022-03-01 to end date: 2024-02-29
+
+# Set line colours
+lineColCat <- c(
+  "Observed Temperatures" = "black",
+  "Predicted Temperatures" = "blue",
+  "MHW I" = "#ffc866",
+  "MHW II" = "#ff6900",
+  "MHW III" = "#9e0000",
+  "MHW IV" = "#2d0000"
+)
+
+# Set category fill colours
+fillColCat <- c(
+  "Moderate" = "#ffc866",
+  "Strong" = "#ff6900",
+  "Severe" = "#9e0000",
+  "Extreme" = "#2d0000"
+)
+
+clim_plot <- ggplot(data = clim_cat, aes(x = t, y = temp)) +
+  geom_flame(aes(y2 = thresh, fill = "Moderate")) +
+  geom_flame(aes(y2 = thresh_2x, fill = "Strong")) +
+  geom_flame(aes(y2 = thresh_3x, fill = "Severe")) +
+  geom_flame(aes(y2 = thresh_4x, fill = "Extreme")) +
+  geom_line(aes(y = thresh_2x, col = "MHW II"), size = 1, linetype = "dashed") +
+  geom_line(aes(y = thresh_3x, col = "MHW III"), size = 1, linetype = "dashed") +
+  geom_line(aes(y = thresh_4x, col = "MHW IV"), size = 1, linetype = "dashed") +
+  geom_line(aes(y = seas, col = "Predicted Temperatures"), size = 0.7) +
+  geom_line(aes(y = thresh, col = "MHW I"), size = 1, linetype = "dashed") +
+  geom_line(aes(y = temp, col = "Observed Temperatures"), size = 0.5) +
+  scale_colour_manual(name = NULL, values = lineColCat,
+                      breaks = c("Observed Temperatures", "Predicted Temperatures", "MHW I",
+                                 "MHW II", "MHW III", "MHW IV")) +
+  scale_fill_manual(name = NULL, values = fillColCat, guide = "none") +
+  scale_x_date(name= 'Time (month/year)', date_breaks = '3 month ', date_labels = "%m/%y") +
+  labs(y = "Temperature [°C]", x = NULL)+
+  theme_bw(base_size = 30) +
+  theme(panel.grid.major = element_line(linetype="dotted", color="black",size=0.2),
+        panel.grid.minor = element_blank(),
+        panel.background = element_blank())+ 
+  theme(axis.text.x = element_text(angle = 45,   hjust = 1, vjust = 1))
+clim_plot
+
+###### Overall climatology #####
+tsclim <- ts
+tsclim$dif <- tsclim$thresh - tsclim$seas
+
+tsclim$c1 <- tsclim$seas + tsclim$dif # which = ao tsclim$thresh, 
+tsclim$c2 <- tsclim$seas + 2*tsclim$dif
+tsclim$c3 <- tsclim$seas + 3*tsclim$dif 
+tsclim$c4 <- tsclim$seas + 4*tsclim$dif 
+
+mhw_ts <- tsclim
+summary(mhw_ts)
+
+write.csv(mhw_ts, file="predicted_temperatures_Oahu.csv")
+```
+
+# 2. Hatching success
+
+This analysis aims to understand the hatching success according to the temperature.
+As a time-to-event data, we performed a survival analysis study this dataset.
+
+## 2.1. Data importation
+
+```{r}
+data_hatch <- read.csv(file = "bobtail_MHW_hatching.csv",
+                       header = TRUE,
+                       dec = ",", sep = ";")
+
+head(data_hatch)
+str(data_hatch)
+
+data_hatch$ID <- as.factor(data_hatch$ID)
+data_hatch$female <- as.factor(data_hatch$female)
+data_hatch$system <- as.factor(data_hatch$system)
+```
+
+## 2.2. Hatching success: survival analysis
+
+### a) Creation of the survival graph
+
+```{r, fig.width=8, fig.height=8}
+# Preparing the survival object and model for all treatments
+surv_all <- Surv(data_hatch$days_hatching, data_hatch$hatching) 
+surv_model_all <- survfit(surv_all~ treatment , data=data_hatch)
+
+# Creating the survival plot
+plot_hatching_success <-ggsurvplot(surv_model_all, data=data_hatch,
+                                   legend=c(0.12, 0.87),
+                                   conf.int = T, 
+                                   fun="event",
+                                   legend.title="",
+                                   ggtheme = theme_few(base_size = 22), 
+                                   palette = c("#3983ff", "#4ab6a3","#da8150"),
+                                   alpha=1,
+                                   ylab="Proportion of hatched bobtail squids",
+                                   xlab="Developmental time (Number of days until hatching)",
+                                   break.time.by = 2,
+                                   xlim= c(14,28),
+                                   pval = TRUE, 
+                                   pval.method = TRUE,
+                                   pval.method.size = 3,
+                                   legend.lab = c("25ºC", "27ºC", "30ºC"))
+
+plot_hatching_success
+```
+
+To test significance of the data, multiple tests are possible.
+However, since the survival curves are crossing, the Log-Rank test is not adapted.
+As an alternative, we performed a pairwise comparison of the survival curves using the two-stages test.
+To do so, we have to import the data separately to perform the analysis pairwise.
+
+```{r}
+# Data comparing the treatments of 25ºC and 30ºC
+data_hatch_25_30 <- read.csv(file = "bobtail_MHW_hatching-25-30.csv",
+                             header = TRUE,
+                             dec = ",", sep = ";")
+
+# Data comparing the treatments of 25ºC and 27ºC
+data_hatch_25_27 <- read.csv(file = "bobtail_MHW_hatching-25-27.csv",
+                             header = TRUE,
+                             dec = ",", sep = ";")
+
+# Data comparing the treatments of 27ºC and 30ºC
+data_hatch_27_30 <- read.csv(file = "bobtail_MHW_hatching-27-30.csv",
+                             header = TRUE,
+                             dec = ",", sep = ";")
+```
+
+### b) Curves crossing
+
+Before moving forward, we used the function 'crosspoint()' from the package 'ComparisonSurv' to confirm the the survival curves are crossing, for each comparison.
+
+```{r}
+# Data comparing the treatments of 25ºC and 30ºC
+crosspoint(data_hatch_25_30$days_hatching, data_hatch_25_30$hatching, data_hatch_25_30$treatment) 
+  # 1 crossing detected 
+
+# Data comparing the treatments of 25ºC and 27ºC
+crosspoint(data_hatch_25_27$days_hatching, data_hatch_25_27$hatching, data_hatch_25_27$treatment) 
+  # 1 crossing detected 
+
+# Data comparing the treatments of 27ºC and 30ºC
+crosspoint(data_hatch_27_30$days_hatching, data_hatch_27_30$hatching, data_hatch_27_30$treatment) 
+  # 1 crossing detected 
+```
+
+### c) Two-stages test
+
+Since the survival curves are crossing, we are using the Two-stages test to explore the significance of the data In the output of this function, TSPV corresponds to the p-value using the Two-stage test
+
+```{r}
+# Data comparing the treatments of 25ºC and 30ºC
+twostage(data_hatch_25_30$days_hatching,data_hatch_25_30$hatching,data_hatch_25_30$treatment,nboot=1000, alpha = 0.05, eps = 0.1)
+
+# Data comparing the treatments of 25ºC and 27ºC
+twostage(data_hatch_25_27$days_hatching,data_hatch_25_27$hatching,data_hatch_25_27$treatment,nboot=1000, alpha = 0.05, eps = 0.1)
+
+# Data comparing the treatments of 27ºC and 30ºC
+twostage(data_hatch_27_30$days_hatching,data_hatch_27_30$hatching,data_hatch_27_30$treatment,nboot=1000, alpha = 0.05, eps = 0.1)
+```
+
+
+# 3. Survival rate
+
+This analysis aims to understand the survival rate according to the temperature, over the course of 48h.
+As a time-to-event data, we performed a survival analysis study this dataset.
+
+## 3.1. Data importation
+
+```{r}
+data_48h <- read.csv(file = "bobtail_MHW_mortality.csv",
+                     header = TRUE,
+                     dec = ".", sep = ";")
+
+summary(data_48h)
+head(data_48h)
+str(data_48h)
+
+data_48h$ID <- as.factor(data_48h$ID)
+data_48h$treatment <- as.factor(data_48h$treatment)
+data_48h$female <- as.factor(data_48h$female)
+data_48h$system <- as.factor(data_48h$system)
+data_48h$hpi <- as.numeric(data_48h$hpi) # hours post-inoculation
+data_48h$DOA <- as.numeric(data_48h$DOA) # mortality measurement (0 = live animal; 1 = deceased animal)
+```
+
+## 3.2. Survival rate: survival analysis
+
+### a) Creation of the survival graph
+
+```{r, fig.width=8, fig.height=8}
+# Preparing the survival object and model for all treatments
+surv_all_mortality <- Surv(data_48h$hpi, data_48h$DOA)
+surv_model_all_mortality <- survfit(surv_all_mortality~ treatment , data=data_48h)
+
+# Creating the survival plot
+plot_mortality_48h <-ggsurvplot(surv_model_all_mortality, data=data_48h,
+                                  legend=c(0.2, 0.25),
+                                  conf.int = T,
+                                  legend.title="",
+                                  ggtheme = theme_few(base_size = 22), 
+                                  palette = c("#3983ff", "#4ab6a3", "#da8150"),
+                                  alpha=1,
+                                  ylab="Proportion of surviving bobtail squids",
+                                  xlab="Time (hour)",
+                                  break.time.by = 6,
+                                  xlim= c(0,48),
+                                  legend.lab = c("25ºC", "27ºC", "30ºC"))
+
+plot_mortality_48h
+```
+
+Because the survival curves do not cross each other, we can move forward with the Cox proportional hazards model and analyse the model significance using the Log-Rank test.
+
+We used 'treatment' as categorical fixed effect for the proportional hazards Cox mixed effects model fit by maximum likelihood, and female was set as a random factor.
+We verified compliance with the assumption of proportional hazards using the global test statistic in the function “coxph”, and graphically using a smoothed spline plot of the Schoenfeld residuals relative to time.
+Finally, post-hoc multiple comparisons were performed using the Log-Rank test, and p-values were adjusted through Bonferroni–Hochberg corrections to avoid type I errors
+
+```{r}
+# Cox proportional hazards model with female as random factor:
+fit_survival <- coxme(Surv(hpi, DOA) ~ treatment  + (1|female) , data_48h)
+summary(fit_survival)
+
+# Test the significance of the model
+Anova(fit_survival)
+
+# Since 'coxme' does not allow to perform schoenfeld test, change to coxph model
+fit_survival <- coxph(Surv(hpi, DOA) ~ treatment, data_48h)
+fitcox.zph <- cox.zph(fit_survival)
+
+# plot schoenfeld test (Hypothesis testing)
+ggcoxzph(fitcox.zph) # Because p-value > 0.05, we can move forward with the pairwise comparison
+
+# Obtaining the p-values for pairwise comparisons, using the Log-Rank test
+pairwise_survdiff(Surv(hpi, DOA, type='right', origin=0)~treatment, data = data_48h, p.adjust.method = "BH", rho = 0)
+```
+
+# 4. Colonisation
+
+Here, two measurements were taken: 
+- 'Colonisation efficiency' was measured as colonised bobtail squid according to temperature. In other words, we assessed the presence of the symbiont.
+- 'Effective colonisation' was measured as luminescent bobtail squids according temperature.
+
+The goal of these analyses is to assess the influence of temperature on the colonisation efficiency of the bobtail squids, using a wide range of inoculum.
+
+## 4.1. Data importation
+
+```{r}
+d_col <- read.csv(file = "bobtail_MHW_colonisation.csv",
+                  header = TRUE,
+                  dec = ".", sep = ";")
+
+names(d_col)
+str(d_col)
+
+d_col$ID <- as.factor(d_col$ID)
+d_col$female <- as.factor(d_col$female)
+```
+
+## 4.2. Colonisation efficiency: General linear mixed models
+
+An animals was considered colonised if one of the four conditions was met: i) the luminescence readings $\geq$ 10 relative-light-unit (RLU) in at least one time point, ii) the number of cells per light organ $\geq$ 100 Colony-Forming-Unit (CFU), iii) GFP-labelled bacteria was visible on the confocal images, or iv) the regression of the light organ's appendages was induced (i.e., the appendage length $\leq$ cut-off value per treatment).
+This cut-off value was measured for each temperature as the appendage length’s standard deviation subtracted from the median value.
+
+We used 'treatment' as the continuous factor, the 'inoculum' size as a continuous covariate and 'female' as random factor.
+
+```{r, fig.width=8, fig.height=8}
+# Creation of the model
+m1_col_eff <- glmmTMB(colonisation~treatment*inoculum+ (1|female), family=binomial, data=d_col)
+
+# Check of the model hypotheses
+check_model(m1_col_eff)
+
+# Check normality of residuals, using the DHARMa package
+simulationOutput_col_eff <- simulateResiduals(fittedModel = m1_col_eff, plot = F)
+plotQQunif(simulationOutput_col_eff)
+
+# Check of the model significance
+Anova(m1_col_eff)
+
+# Check for overdispersion 
+check_overdispersion(m1_col_eff)
+
+# Creation of the graph
+dat_col_eff<-ggpredict(m1_col_eff, terms=c("inoculum", "treatment"))
+
+plot1_col_eff<-plot(dat_col_eff, add.data=T, colors=c("#3983ff", "#4ab6a3","#da8150"), jitter=0.005, dot.alpha=0.3)+labs(
+  x = "Inoculum size (cells/mL)",
+  y = "Proportion of colonised bobtail squids",
+  colour = "Temperature (ºC)",
+  title = "") + theme_few(base_size = 22) + theme(legend.position = "none")
+
+plot1_col_eff
+  # The projected values estimated by the model for the 30ºC treatment were removed from the manuscript
+
+```
+
+## 4.3. Effective colonisation: General linear mixed models
+
+The colonisation was considered effective (i.e., the animal was luminescent) when the luminescence readings $\geq$ 10 RLU.
+
+We used 'treatment' as the continuous factor, the 'inoculum' size as a continuous covariate and 'female' as random factor.
+
+```{r, fig.width=8, fig.height=8}
+# Creation of the model
+m1_lux <- glmmTMB(lux~treatment *inoculum+ (1|female), family=binomial, data=d_col)
+
+# Check normality of residuals, using the DHARMa package
+simulationOutput_lux <- simulateResiduals(fittedModel = m1_lux, plot = F)
+plotQQunif(simulationOutput_lux) 
+
+# Check of the model significance
+Anova(m1_lux)
+
+# Check for overdispersion 
+check_overdispersion(m1_lux)
+
+# Creation of the graph
+dat_m1_lux<-ggpredict(m1_lux, terms=c("inoculum", "treatment"))
+
+plot1_lux<-plot(dat_m1_lux, add.data=T, colors=c("#3983ff", "#4ab6a3","#da8150"), jitter=0.005, dot.alpha=0.3)+labs(
+  x = "Inoculum size (cells/mL)",
+  y = "Proportion of luminescent bobtail squids",
+  colour = "Temperature (ºC)",
+  title = "") + theme_few(base_size = 22) + theme(legend.position = "bottom") 
+
+plot1_lux 
+  # The projected values estimated by the model for the 30ºC treatment were removed from the manuscript
+```
+
+```{r, fig.width=10, fig.height=7}
+# Combination of the 2 previous graphs
+combined_plot_col <- plot1_col_eff | plot1_lux
+combined_plot_col
+  # The projected values estimated by the model for the 30ºC treatment were removed from the manuscript
+```
+
+# 5. Regression of the light organ's appendages
+
+Once colonised, the light organ's appendages regress by apoptosis, until complete regression after 96 h.
+This analysis serves to compare the length of these appendages (as a measure of regression) according to the temperature, at 48 hours post-inoculation (hpi).
+
+The length was measured as the average of both appendages for each individual.
+The dataset was based on animals for which both appendages were measurable.
+
+## 5.1. Data importation
+
+```{r}
+d_length <- read.csv(file = "bobtail_MHW_length.csv",
+                     header = TRUE,
+                     dec = ",", sep = ";")
+
+
+head(d_length)
+str(d_length)
+d_length$ID=as.factor(d_length$ID)
+d_length$female=as.factor(d_length$female)
+```
+
+## 5.2. General linear mixed models
+
+We analysed the appendages lengths according to 'temperature', using this parameter as a continuous factor.
+We have compared the lengths for colonised and non-colonised bobtail squids.
+Moreover, since some variation in the data could be explained by 'female' (clutch from which the bobtail squid hatched), we used this parameter as a random factor.
+
+```{r, fig.width=8, fig.height=8}
+# Creation of the model
+m1_length <- lmer(arm_length~treatment*colonisation+(1|female), data=d_length)
+m2_length <- glmmTMB(arm_length~treatment*colonisation +(1|female), family=gaussian, data=d_length)
+
+## Confirmation for best fitted model
+AIC(m1_length)
+AIC(m2_length)
+    # AIC(m1_length) < AIC(m2_length) 
+    # m1_length is better fitted
+
+logLik(m1_length)
+logLik(m2_length)
+    # logLik(m1_length) > logLik(m2_length) 
+    # m1_length is better fitted
+
+  # Because 'm1_length' fits better the data, we continued the analysis using the 'm1_length' model
+
+# Check of the model hypotheses
+check_model(m1_length)
+
+# Check normality of residuals, using the DHARMa package
+simulationOutput_length <- simulateResiduals(fittedModel = m1_length, plot = F)
+plotQQunif(simulationOutput_length) 
+
+# Check of the model significance
+Anova(m1_length)
+
+# Creation of the graph
+dat_length <-predict_response(m1_length, terms=c("treatment", "colonisation"))
+
+plot_length<-plot(dat_length, add.data=T, colors="system", jitter=0.03, dot.alpha=0.3)+labs(
+  x = "Temperature (ºC)",
+  y = "Average appendage length (µm)",
+  colour = "Colonisation",
+  title = "") + theme_few(base_size = 22) 
+  
+plot_length
+```
+
+# 6. Maintenance of the symbiosis
+
+Here, we assessed the maintenance of the symbiosis at 48 hpi.
+In other words, at the time of the sampling (48 hpi), we assessed the presence of the symbiont in bobtail squids that were previously considered conlonised.
+
+## 6.1. Data importation
+
+```{r}
+d_maintain <- read.csv(file = "bobtail_MHW_maintenance.csv",
+                       header = TRUE,
+                       dec = ",", sep = ";")
+
+head(d_maintain)
+str(d_maintain)
+d_maintain$ID=as.factor(d_maintain$ID)
+d_maintain$female=as.factor(d_maintain$female)
+```
+
+## 6.2. General linear mixed models
+
+The maintenance of the symbiosis was analysed with colonised bobtail squids only, using temperature treatment as continuous fixed factor and female as random factor.
+
+```{r, fig.width=8, fig.height=8}
+# Creation of the model
+m1_maintenance <- glmmTMB(maintenance~treatment+ (1|female), family=binomial, data=d_maintain)
+
+# Check of the model hypotheses
+check_model(m1_maintenance)
+
+# Check normality of residuals, using the DHARMa package
+simulationOutput_maintenance <- simulateResiduals(fittedModel = m1_maintenance, plot = F)
+plotQQunif(simulationOutput_maintenance) 
+
+# Check of the model significance
+Anova(m1_maintenance)
+
+# Check for overdispersion 
+check_overdispersion(m1_maintenance)
+
+# Creation of the graph
+dat_m1_maintenance<-ggpredict(m1_maintenance, terms=c("treatment"))
+
+plot1_maintenance<-plot(dat_m1_maintenance, add.data=T, jitter=0.01, dot.alpha=0.1)+labs(
+  x = "Temperature (ºC)",
+  y = "Proportion of colonised bobtail squids",
+  colour = "",
+  title = "") + 
+  scale_y_continuous(labels = comma) +
+  theme_few(base_size = 26)
+
+plot1_maintenance
+```
+
+# 7. Formation of the crypt space 3
+
+During the embryogenesis, E. scolopes develops a bilobed light organ (LO) composed of six crypt spaces (three crypts on each side of the LO, named C1, C2 and C3), which will be the final location for the establishment of the bacteria.
+These crypts are formed gradually over the course of embryogenesis by invagination of the epithelial surface, the formation of C3 beginning only two days before hatching.
+It is suggested that the colonisation of C3 offers resilience to the host, allowing the symbiosis to be recovered after disturbances through the complete re-colonisation of the LO from the C3.
+Here, we assessed the crypt formation status after the exposure to different temperature.
+
+## 7.1. Data importation
+
+```{r}
+d_c3 <- read.csv(file = "bobtail_MHW_C3.csv",
+                  header = TRUE,
+                  dec = ",", sep = ";")
+
+head(d_c3)
+str(d_c3)
+d_c3$ID=as.factor(d_c3$ID)
+d_c3$female=as.factor(d_c3$female)
+```
+
+## 7.2. General linear mixed models
+
+The formation of the crypt space 3 (C3) was analysed using as the continuous factor, the developmental time as a covariate and female as random factor.
+C3 was considered formed when the crypt space was visibly present on at least one side of the light organ.
+The crypt 3 was considered not present when the formation was limited to the beginning of the invagination (i.e., presence of the duct only).
+A total of 7 samples were removed from the dataset, as the detection of C3 could not be made with certainty.
+
+```{r, fig.width=8, fig.height=8}
+# Creation of the model
+m1_C3 <- glmmTMB(C3_presence~treatment*days_hatching + (1|female), family=binomial, data=d_c3)
+
+# Check of the model hypotheses
+check_model(m1_C3)
+
+# Check normality of residuals, using the DHARMa package
+simulationOutput_C3 <- simulateResiduals(fittedModel = m1_C3, plot = F)
+plotQQunif(simulationOutput_C3) 
+
+# Check of the model significance
+Anova(m1_C3) # Only temperature is significant, therefore, the graph was made according to temperature only
+
+# Check for overdispersion 
+check_overdispersion(m1_C3)
+
+# Creation of the graph
+dat_1_C3<-ggpredict(m1_C3, terms=c("treatment"))
+
+plot_1_C3<-plot(dat_1_C3, add.data=T, colors="system", jitter=0.015, dot.alpha=0.1, dot_size = 3)+labs(
+  x = "Temperature (ºC)",
+  y = "Probability of bobtail squids with formed crypt 3",
+  colour = "",
+  title = "") + theme_few(base_size = 26)
+
+plot_1_C3 
+```
+
+# 8. Supplemental analysis: Appendage's regression (arm area)
+
+Appendages regression based on arm area
+
+The area was measured as the average of both appendages for each individual.
+The dataset was based on animals for which both appendages were measurable.
+
+## 8.1. Data importation
+
+```{r}
+d_area <- read.csv(file = "bobtail_MHW_area.csv",
+                   header = TRUE,
+                   dec = ",", sep = ";")
+
+head(d_area)
+str(d_area)
+d_area$ID=as.factor(d_area$ID)
+d_area$female=as.factor(d_area$female)
+
+str(d_area)
+```
+## 8.2. Generalized Mixed Model
+
+```{r}
+# Creation of the model
+## Two models are converging
+m1_area <- lmer(average_area~treatment*colonisation +(1|female), data=d_area)
+m2_area <- glmmTMB(average_area~treatment*colonisation +(1|female), family=gaussian, data=d_area)
+
+## Confirmation for best fitted model
+AIC(m1_area)
+AIC(m2_area)
+    # AIC(m1_area) < AIC(m2_area) 
+    # m1_area is better fitted
+
+logLik(m1_area)
+logLik(m2_area)
+    # logLik(m1_area) > logLik(m2_area) 
+    # m1_area is better fitted
+
+  # Because 'm1_area' fits better the data, we continued the analysis using the 'm1_area' model
+
+# Check of the model hypotheses
+check_model(m1_area)
+
+# Check normality of residuals, using the DHARMa package
+simulationOutput_area <- simulateResiduals(fittedModel = m1_area, plot = F)
+plotQQunif(simulationOutput_area)
+
+# Check of the model significance
+Anova(m1_area)
+
+# Creation of the graph
+dat_area <-predict_response(m1_area, terms=c("treatment", "colonisation"))
+
+plot_area<-plot(dat_area, add.data=T, colors="system", jitter=0.03, dot.alpha=0.3)+labs(
+  x = "Temperature (ºC)",
+  y = "Average appendage area (µm^2)",
+  colour = "Colonisation",
+  title = "") + theme_few(base_size = 22) 
+
+plot_area
+
+```

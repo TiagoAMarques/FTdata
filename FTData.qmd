@@ -1,0 +1,283 @@
+---
+title: "A final practical integrating all the material in Ecologia Numérica"
+subtitle: ""
+author: "Tiago A. Marques"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+format:
+  docx: 
+    toc: true
+    toc_depth: '3'
+  html:
+    fig_caption: yes
+    force_captions: yes
+    highlight: pygments
+    number_sections: yes
+    theme: cerulean
+    toc: true
+    toc_depth: 3
+    toc_float: yes
+  pdf:
+    toc: true
+    toc_depth: '3'
+execute:
+  echo: false
+csl: mee.csl
+bibliography: ftdata.bib
+---
+
+\newpage
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(cache = FALSE)
+```
+
+```{r,echo=FALSE,message=FALSE,warning=FALSE,cache=FALSE}
+library(readxl)
+library(knitr)
+library(kableExtra)
+library(sf)
+library(dsims)
+library(Distance)
+library(lubridate)
+options(knitr.kable.NA = "")
+library(leaflet)
+library(mapview)
+```
+
+# Important note upfront
+
+For this file to be compiled you need first to have in the same folder as the template the:
+
+-   file `ftdata.bib`: the file containing the references to cite
+
+-   file `meecsl`: the file containing the reference formatting style
+
+-   folder `images`: a folder where images to be used are located
+
+-   folder `Datasets`: a folder with a subfolder for each of the datasets
+
+    ![](images/filestructure.png)
+
+Your .Rmd file should be named as `TiaMar11111.Rmd` where you replace "Tia" by the first 3 letters of your first name, "Mar" with the first 3 letters of your surname, and "11111" with your student number.
+
+You should compile the file to output being Word. so that feedback can then be provided, if requested, with "track changes".
+
+There might be outputs that look better on HTML. If that is the case you can add a note stating so, like the one below (try clicking on the dots to see what each of the 3 points are; try to adapt this code to represent some additional data):
+
+```{r,warning=FALSE,message=FALSE}
+mylats <- c(38.722,38.757,38.705716)
+mylongs <- c(-9.13,-9.156, -9.202297)
+m <- leaflet() %>%
+  #add countries 
+  addTiles()
+m <- addCircleMarkers(m,lng=mylongs,lat=mylats,color = c("blue","green","purple"),radius = 5,popup =c("Lisboa","FCUL","Rímel foi encontrado aqui!"))
+m
+```
+
+note: the image above only shows up as a dynamic-zoomable image in the HTML version.
+
+# Introduction
+
+This final assignment serves the purpose of simulating what could be a set of analyses conducted by a statistical ecologist, perhaps a person that has not collected the data but needs to analyze it in an ecological context. Even if in general the best studies are the ones that you can plan, collect the data and implement the analysis, in a real-life setting this can happen frequently, either because you are working with data from collaborators, because you want to analysise data that was published by others, etc
+
+We could imagine that you are a one person consultancy named EcoStatsRus. EcoStatsRus receives research contracts from clients, and has to deal with them as they come in.
+
+For each of a number of datasets, you are provided a folder with information about the data, including possibly a paper describing it / using it and the original source of the data. You are also provided with a question that a supposed client asked. You are supposed to investigate each of the datasets and to implement 3 types of analysis
+
+1.  Client analysis: implement the analysis requested by the client
+
+2.  Reproduced analysis: try to reproduce analysis implemented in the original source (paper)
+
+3.  Independent analysis: create at least an independent analysis illustrating a method from Ecologica Numérica
+
+You should create as output a Word (.docx) document that includes all the required code, properly commented, so that it can be used as material for yourself, and others, to study.
+
+# Some guidelines
+
+Analyzing real ecological data is rarely as simple as the textbook examples. Ecological data often presents itself unstructured, messy, with gaps. @Popovic2024 describe four principles one should observe when conducting ecological statistical analyses (Figure 1). In any scientific setting, the first step of the process, the first principle, should be a clear definition of the research question(s) you want to answer. When others have collected the data – like here - you need to assume there was one clear question and that the data was adequately collected to answer it.
+
+![Four principles for improved statistical ecology (adapted, i.e. stolen, from @Popovic2024.](images/fourprinciples.png)
+
+Then, the next step, the second principle, should be considering an analysis that “respects” the data. To do so it is fundamental to conduct a thorough exploratory analysis. You should conduct one of those for each of the datasets provided, and understand the data inside-out. Maybe you can even find something the original authors had failed to realize! Then, consider the third principle, do try to think about effect sizes, and what the ecological relevance of these might be, rather than moronically list statistical significance and p-values. Finally, following the fourth principle, communicate all your analysis clearly, such that it is reproducible. Having done all this, you have respected all four principles from @Popovic2024.
+
+@Zuur2009 provide suggestions to conduct a thorough exploratory analysis to avoid usual mistakes at the analysis stage. There are also different ways to present the results of regression analysis that you might consider [@Zuur2016]. If you are still working on your R skills, you could consider @Zuur2009a. @Silva2024 is a good treatment of ecological data analysis.
+
+# Your work beguins here
+
+You should not touch any of the material above. Below it is your playground. Add your name and student number here
+
+Name: Replace With Real Name
+
+Student number: 11111
+
+## Dataset 1 - birds and roads
+
+Folder: `Pálsdóttiretal2025`
+
+Publication: @Palsdottir2025 Effect of low-traffic roads on abundance of ground-nesting birds in sub-Arctic habitats
+
+![](images/clipboard-1995131173.png)
+
+Data Source: <https://datadryad.org/dataset/doi:10.5061/dryad.qfttdz0w5>
+
+Data details: `README.md`
+
+Client requests:
+
+1.  What are the two species that present the most similar distribution, considering that each row provided an independent unit of observation?
+
+2.  Are there any species that seem to avoid each other?
+
+3.  Evaluate whether there are any differences across `habitat` in the number of `meadowpipit` individuals found in the first distance band (0-50m)
+
+4.  Conduct a multivariate analysis illustrating how sites differ (or not) depending on the communities they have. Which `habitat`'s tend to have more similar comunities?
+
+### Client analysis
+
+Add your analysis to answer the client's questions here
+
+### Reproduced analysis
+
+Add your analysis to reproduce the original results here
+
+### Independent analysis
+
+Add your analysis to answer a question of yours here
+
+## Dataset 2 - early age bird sex dimorphism
+
+Folder: `Venturaetal2025`
+
+Publication: @Ventura2025. Dimorphism from an early age: sex differences in size and immune function in great tit nestlings.
+
+![](images/clipboard-3880671255.png)
+
+Data Source: <https://datadryad.org/dataset/doi:10.5061/dryad.vt4b8gv5k>
+
+Data details: `README.md`
+
+Tips: if there are NA's in the data recorded with something else that is not exactly "NA", you might need to use the argument `na.strings` to identify them and hence read numeric fields correctly. Otherwise, these might be read as characters and then become impossible to analyse as numbers (without additional post-processing).
+
+Client requests:
+
+1.  Evaluate whether there are differences in the body mass of the nestlings as a function of `SEX` and `YEAR`.
+
+2.  What is the best predictor of body mass at 14 days? wing or tarsus length? Is it different for males and females?
+
+3.  Previous studies mention that the tarsus length at 14 days is not sex dependent, and that it is on average larger than 20 mm. Treating each nestling as an independent sampling unit, test whether you have evidence to believe that the current population might be different.
+
+### Client analysis
+
+Add your analysis to answer the client's questions here
+
+### Reproduced analysis
+
+Add your analysis to reproduce the original results here
+
+### Independent analysis
+
+Add your analysis to answer a question of yours here
+
+## Dataset 3 - Bioluminescent squids
+
+Folder: `Otjacquesetal2024`
+
+Publication: @Otjacques2025 Climate‐Driven Warming Disrupts the Symbiosis of Bobtail Squid *Euprymna scolopes* and the Luminous Bacterium *Vibrio fischeri*
+
+![](images/clipboard-1042527764.png)
+
+Data Source: <http://doi.org/10.6084/m9.figshare.28408349>
+
+Data details: `README.pdf`
+
+Client requests:
+
+1.  Represent the lengths of the arm as a function of treatment (3 different temperatures) and of the female identity
+
+2.  Are there differences on the arm length as a function of the female identity? what about of treatment? Is there an interaction between these two effects? Does `colonization` seem to have an effect
+
+### Client analysis
+
+Add your analysis to answer the client's questions here
+
+### Reproduced analysis
+
+Add your analysis to reproduce the original results here
+
+### Independent analysis
+
+Add your analysis to answer a question of yours here
+
+## Dataset 4 - bats and wind turbines
+
+Folder: `Larnoyetal2025`
+
+Publication: @Larnoy2025 Minimizing aviation lighting duration reduces bat attraction to wind turbines
+
+This data comes from
+
+![](images/clipboard-1352069803.png)
+
+sampling bat assemblages at wind turbine sites, as per the image below
+
+![](images/clipboard-16772951.png)
+
+Data Source: <https://zenodo.org/records/17454526>
+
+Data details: At the zenodo.org data repository <https://zenodo.org/records/17454526> you have a description of what the data columns correspond to
+
+Client requests:
+
+1.  What was the total number of bats detected? And those only for confidence scores larger than 0.5 (akin to probably it is a bat) and 0.5 (akin to almost sure it is a bat)? Calculate the proportion of potential false positives depending on the diferent confidence scores.
+
+2.  Where there differences in the abundances of "myomys" and "myonat", when taking into account the different altitude bands?
+
+### Client analysis
+
+Add your analysis to answer the client's questions here
+
+### Reproduced analysis
+
+Add your analysis to reproduce the original results here
+
+### Independent analysis
+
+Add your analysis to answer a question of yours here
+
+# Contribute with new datasets
+
+This document intends to list a pool of datasets that could be used to illustrate methods for courses on teaching stats to biologists. Do contribute with a dataset of your own. You can use the template below to do so.
+
+## Dataset template - what is this data in 3-4 words max
+
+Folder: `afolder`
+
+Publication: @reference The paper title
+
+This data comes from
+
+![](images/animage.png)
+
+Data Source: <https://adatarepository>
+
+Data details: add details here...
+
+Client requests:
+
+1.  Come up with 2 to 4 questions one client could ask about this dataset
+
+2.  Here will go the second question. Add more numbers if you need them.
+
+### Client analysis
+
+Add your analysis to answer the client's questions here
+
+### Reproduced analysis
+
+Add your analysis to reproduce the original results here
+
+### Independent analysis
+
+Add your analysis to answer a question of yours here
+
+# References

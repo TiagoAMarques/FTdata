@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Tiago A. Marques">
+<meta name="dcterms.date" content="2025-12-14">
+
+<title>A final practical integrating all the material in Ecologia Numérica</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="FTData_files/libs/clipboard/clipboard.min.js"></script>
+<script src="FTData_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="FTData_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="FTData_files/libs/quarto-html/popper.min.js"></script>
+<script src="FTData_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="FTData_files/libs/quarto-html/anchor.min.js"></script>
+<link href="FTData_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="FTData_files/libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="FTData_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="FTData_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="FTData_files/libs/bootstrap/bootstrap-7f5740c09e508315c41a07c582dff588.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="FTData_files/libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet">
+
+<script src="FTData_files/libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+
+<script src="FTData_files/libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+
+<link href="FTData_files/libs/leaflet-1.3.1/leaflet.css" rel="stylesheet">
+
+<script src="FTData_files/libs/leaflet-1.3.1/leaflet.js"></script>
+
+<link href="FTData_files/libs/leafletfix-1.0.0/leafletfix.css" rel="stylesheet">
+
+<script src="FTData_files/libs/proj4-2.6.2/proj4.min.js"></script>
+
+<script src="FTData_files/libs/Proj4Leaflet-1.0.1/proj4leaflet.js"></script>
+
+<link href="FTData_files/libs/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet">
+
+<script src="FTData_files/libs/leaflet-binding-2.2.2/leaflet.js"></script>
+
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#important-note-upfront" id="toc-important-note-upfront" class="nav-link active" data-scroll-target="#important-note-upfront">Important note upfront</a></li>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#some-guidelines" id="toc-some-guidelines" class="nav-link" data-scroll-target="#some-guidelines">Some guidelines</a></li>
+  <li><a href="#your-work-beguins-here" id="toc-your-work-beguins-here" class="nav-link" data-scroll-target="#your-work-beguins-here">Your work beguins here</a>
+  <ul class="collapse">
+  <li><a href="#dataset-1---birds-and-roads" id="toc-dataset-1---birds-and-roads" class="nav-link" data-scroll-target="#dataset-1---birds-and-roads">Dataset 1 - birds and roads</a>
+  <ul class="collapse">
+  <li><a href="#client-analysis" id="toc-client-analysis" class="nav-link" data-scroll-target="#client-analysis">Client analysis</a></li>
+  <li><a href="#reproduced-analysis" id="toc-reproduced-analysis" class="nav-link" data-scroll-target="#reproduced-analysis">Reproduced analysis</a></li>
+  <li><a href="#independent-analysis" id="toc-independent-analysis" class="nav-link" data-scroll-target="#independent-analysis">Independent analysis</a></li>
+  </ul></li>
+  <li><a href="#dataset-2---early-age-bird-sex-dimorphism" id="toc-dataset-2---early-age-bird-sex-dimorphism" class="nav-link" data-scroll-target="#dataset-2---early-age-bird-sex-dimorphism">Dataset 2 - early age bird sex dimorphism</a>
+  <ul class="collapse">
+  <li><a href="#client-analysis-1" id="toc-client-analysis-1" class="nav-link" data-scroll-target="#client-analysis-1">Client analysis</a></li>
+  <li><a href="#reproduced-analysis-1" id="toc-reproduced-analysis-1" class="nav-link" data-scroll-target="#reproduced-analysis-1">Reproduced analysis</a></li>
+  <li><a href="#independent-analysis-1" id="toc-independent-analysis-1" class="nav-link" data-scroll-target="#independent-analysis-1">Independent analysis</a></li>
+  </ul></li>
+  <li><a href="#dataset-3---bioluminescent-squids" id="toc-dataset-3---bioluminescent-squids" class="nav-link" data-scroll-target="#dataset-3---bioluminescent-squids">Dataset 3 - Bioluminescent squids</a>
+  <ul class="collapse">
+  <li><a href="#client-analysis-2" id="toc-client-analysis-2" class="nav-link" data-scroll-target="#client-analysis-2">Client analysis</a></li>
+  <li><a href="#reproduced-analysis-2" id="toc-reproduced-analysis-2" class="nav-link" data-scroll-target="#reproduced-analysis-2">Reproduced analysis</a></li>
+  <li><a href="#independent-analysis-2" id="toc-independent-analysis-2" class="nav-link" data-scroll-target="#independent-analysis-2">Independent analysis</a></li>
+  </ul></li>
+  <li><a href="#dataset-4---bats-and-wind-turbines" id="toc-dataset-4---bats-and-wind-turbines" class="nav-link" data-scroll-target="#dataset-4---bats-and-wind-turbines">Dataset 4 - bats and wind turbines</a>
+  <ul class="collapse">
+  <li><a href="#client-analysis-3" id="toc-client-analysis-3" class="nav-link" data-scroll-target="#client-analysis-3">Client analysis</a></li>
+  <li><a href="#reproduced-analysis-3" id="toc-reproduced-analysis-3" class="nav-link" data-scroll-target="#reproduced-analysis-3">Reproduced analysis</a></li>
+  <li><a href="#independent-analysis-3" id="toc-independent-analysis-3" class="nav-link" data-scroll-target="#independent-analysis-3">Independent analysis</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#contribute-with-new-datasets" id="toc-contribute-with-new-datasets" class="nav-link" data-scroll-target="#contribute-with-new-datasets">Contribute with new datasets</a>
+  <ul class="collapse">
+  <li><a href="#dataset-template---what-is-this-data-in-3-4-words-max" id="toc-dataset-template---what-is-this-data-in-3-4-words-max" class="nav-link" data-scroll-target="#dataset-template---what-is-this-data-in-3-4-words-max">Dataset template - what is this data in 3-4 words max</a>
+  <ul class="collapse">
+  <li><a href="#client-analysis-4" id="toc-client-analysis-4" class="nav-link" data-scroll-target="#client-analysis-4">Client analysis</a></li>
+  <li><a href="#reproduced-analysis-4" id="toc-reproduced-analysis-4" class="nav-link" data-scroll-target="#reproduced-analysis-4">Reproduced analysis</a></li>
+  <li><a href="#independent-analysis-4" id="toc-independent-analysis-4" class="nav-link" data-scroll-target="#independent-analysis-4">Independent analysis</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="FTData.docx"><i class="bi bi-file-word"></i>MS Word</a></li><li><a href="FTData.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">A final practical integrating all the material in Ecologia Numérica</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Tiago A. Marques </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2025</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div style="page-break-after: always;"></div>
+<section id="important-note-upfront" class="level1">
+<h1>Important note upfront</h1>
+<p>For this file to be compiled you need first to have in the same folder as the template the:</p>
+<ul>
+<li><p>file <code>ftdata.bib</code>: the file containing the references to cite</p></li>
+<li><p>file <code>meecsl</code>: the file containing the reference formatting style</p></li>
+<li><p>folder <code>images</code>: a folder where images to be used are located</p></li>
+<li><p>folder <code>Datasets</code>: a folder with a subfolder for each of the datasets</p>
+<p><img src="images/filestructure.png" class="img-fluid"></p></li>
+</ul>
+<p>Your .Rmd file should be named as <code>TiaMar11111.Rmd</code> where you replace “Tia” by the first 3 letters of your first name, “Mar” with the first 3 letters of your surname, and “11111” with your student number.</p>
+<p>You should compile the file to output being Word. so that feedback can then be provided, if requested, with “track changes”.</p>
+<p>There might be outputs that look better on HTML. If that is the case you can add a note stating so, like the one below (try clicking on the dots to see what each of the 3 points are; try to adapt this code to represent some additional data):</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="leaflet html-widget html-fill-item" id="htmlwidget-32812cf643031d7c64bc" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-32812cf643031d7c64bc">{"x":{"options":{"crs":{"crsClass":"L.CRS.EPSG3857","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addTiles","args":["https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",null,null,{"minZoom":0,"maxZoom":18,"tileSize":256,"subdomains":"abc","errorTileUrl":"","tms":false,"noWrap":false,"zoomOffset":0,"zoomReverse":false,"opacity":1,"zIndex":1,"detectRetina":false,"attribution":"&copy; <a href=\"https://openstreetmap.org/copyright/\">OpenStreetMap<\/a>,  <a href=\"https://opendatacommons.org/licenses/odbl/\">ODbL<\/a>"}]},{"method":"addCircleMarkers","args":[[38.722,38.757,38.705716],[-9.130000000000001,-9.156000000000001,-9.202297],5,null,null,{"interactive":true,"className":"","stroke":true,"color":["blue","green","purple"],"weight":5,"opacity":0.5,"fill":true,"fillColor":["blue","green","purple"],"fillOpacity":0.2},null,null,["Lisboa","FCUL","Rímel foi encontrado aqui!"],null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]}],"limits":{"lat":[38.705716,38.757],"lng":[-9.202297,-9.130000000000001]}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p>note: the image above only shows up as a dynamic-zoomable image in the HTML version.</p>
+</section>
+<section id="introduction" class="level1">
+<h1>Introduction</h1>
+<p>This final assignment serves the purpose of simulating what could be a set of analyses conducted by a statistical ecologist, perhaps a person that has not collected the data but needs to analyze it in an ecological context. Even if in general the best studies are the ones that you can plan, collect the data and implement the analysis, in a real-life setting this can happen frequently, either because you are working with data from collaborators, because you want to analysise data that was published by others, etc</p>
+<p>We could imagine that you are a one person consultancy named EcoStatsRus. EcoStatsRus receives research contracts from clients, and has to deal with them as they come in.</p>
+<p>For each of a number of datasets, you are provided a folder with information about the data, including possibly a paper describing it / using it and the original source of the data. You are also provided with a question that a supposed client asked. You are supposed to investigate each of the datasets and to implement 3 types of analysis</p>
+<ol type="1">
+<li><p>Client analysis: implement the analysis requested by the client</p></li>
+<li><p>Reproduced analysis: try to reproduce analysis implemented in the original source (paper)</p></li>
+<li><p>Independent analysis: create at least an independent analysis illustrating a method from Ecologica Numérica</p></li>
+</ol>
+<p>You should create as output a Word (.docx) document that includes all the required code, properly commented, so that it can be used as material for yourself, and others, to study.</p>
+</section>
+<section id="some-guidelines" class="level1">
+<h1>Some guidelines</h1>
+<p>Analyzing real ecological data is rarely as simple as the textbook examples. Ecological data often presents itself unstructured, messy, with gaps. <span class="citation" data-cites="Popovic2024">Popovic <em>et al.</em> (<a href="#ref-Popovic2024" role="doc-biblioref">2024</a>)</span> describe four principles one should observe when conducting ecological statistical analyses (Figure 1). In any scientific setting, the first step of the process, the first principle, should be a clear definition of the research question(s) you want to answer. When others have collected the data – like here - you need to assume there was one clear question and that the data was adequately collected to answer it.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/fourprinciples.png" class="img-fluid figure-img"></p>
+<figcaption>Four principles for improved statistical ecology (adapted, i.e.&nbsp;stolen, from <span class="citation" data-cites="Popovic2024">Popovic <em>et al.</em> (<a href="#ref-Popovic2024" role="doc-biblioref">2024</a>)</span>.</figcaption>
+</figure>
+</div>
+<p>Then, the next step, the second principle, should be considering an analysis that “respects” the data. To do so it is fundamental to conduct a thorough exploratory analysis. You should conduct one of those for each of the datasets provided, and understand the data inside-out. Maybe you can even find something the original authors had failed to realize! Then, consider the third principle, do try to think about effect sizes, and what the ecological relevance of these might be, rather than moronically list statistical significance and p-values. Finally, following the fourth principle, communicate all your analysis clearly, such that it is reproducible. Having done all this, you have respected all four principles from <span class="citation" data-cites="Popovic2024">Popovic <em>et al.</em> (<a href="#ref-Popovic2024" role="doc-biblioref">2024</a>)</span>.</p>
+<p><span class="citation" data-cites="Zuur2009">Zuur <em>et al.</em> (<a href="#ref-Zuur2009" role="doc-biblioref">2009a</a>)</span> provide suggestions to conduct a thorough exploratory analysis to avoid usual mistakes at the analysis stage. There are also different ways to present the results of regression analysis that you might consider <span class="citation" data-cites="Zuur2016">(<a href="#ref-Zuur2016" role="doc-biblioref">Zuur &amp; Ieno 2016</a>)</span>. If you are still working on your R skills, you could consider <span class="citation" data-cites="Zuur2009a">Zuur <em>et al.</em> (<a href="#ref-Zuur2009a" role="doc-biblioref">2009b</a>)</span>. <span class="citation" data-cites="Silva2024">Silva <em>et al.</em> (<a href="#ref-Silva2024" role="doc-biblioref">2024</a>)</span> is a good treatment of ecological data analysis.</p>
+</section>
+<section id="your-work-beguins-here" class="level1">
+<h1>Your work beguins here</h1>
+<p>You should not touch any of the material above. Below it is your playground. Add your name and student number here</p>
+<p>Name: Replace With Real Name</p>
+<p>Student number: 11111</p>
+<section id="dataset-1---birds-and-roads" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-1---birds-and-roads">Dataset 1 - birds and roads</h2>
+<p>Folder: <code>Pálsdóttiretal2025</code></p>
+<p>Publication: <span class="citation" data-cites="Palsdottir2025">Pálsdóttir <em>et al.</em> (<a href="#ref-Palsdottir2025" role="doc-biblioref">2025</a>)</span> Effect of low-traffic roads on abundance of ground-nesting birds in sub-Arctic habitats</p>
+<p><img src="images/clipboard-1995131173.png" class="img-fluid"></p>
+<p>Data Source: <a href="https://datadryad.org/dataset/doi:10.5061/dryad.qfttdz0w5" class="uri">https://datadryad.org/dataset/doi:10.5061/dryad.qfttdz0w5</a></p>
+<p>Data details: <code>README.md</code></p>
+<p>Client requests:</p>
+<ol type="1">
+<li><p>What are the two species that present the most similar distribution, considering that each row provided an independent unit of observation?</p></li>
+<li><p>Are there any species that seem to avoid each other?</p></li>
+<li><p>Evaluate whether there are any differences across <code>habitat</code> in the number of <code>meadowpipit</code> individuals found in the first distance band (0-50m)</p></li>
+<li><p>Conduct a multivariate analysis illustrating how sites differ (or not) depending on the communities they have. Which <code>habitat</code>’s tend to have more similar comunities?</p></li>
+</ol>
+<section id="client-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="client-analysis">Client analysis</h3>
+<p>Add your analysis to answer the client’s questions here</p>
+</section>
+<section id="reproduced-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="reproduced-analysis">Reproduced analysis</h3>
+<p>Add your analysis to reproduce the original results here</p>
+</section>
+<section id="independent-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="independent-analysis">Independent analysis</h3>
+<p>Add your analysis to answer a question of yours here</p>
+</section>
+</section>
+<section id="dataset-2---early-age-bird-sex-dimorphism" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-2---early-age-bird-sex-dimorphism">Dataset 2 - early age bird sex dimorphism</h2>
+<p>Folder: <code>Venturaetal2025</code></p>
+<p>Publication: <span class="citation" data-cites="Ventura2025">Ventura <em>et al.</em> (<a href="#ref-Ventura2025" role="doc-biblioref">2025</a>)</span>. Dimorphism from an early age: sex differences in size and immune function in great tit nestlings.</p>
+<p><img src="images/clipboard-3880671255.png" class="img-fluid"></p>
+<p>Data Source: <a href="https://datadryad.org/dataset/doi:10.5061/dryad.vt4b8gv5k" class="uri">https://datadryad.org/dataset/doi:10.5061/dryad.vt4b8gv5k</a></p>
+<p>Data details: <code>README.md</code></p>
+<p>Tips: if there are NA’s in the data recorded with something else that is not exactly “NA”, you might need to use the argument <code>na.strings</code> to identify them and hence read numeric fields correctly. Otherwise, these might be read as characters and then become impossible to analyse as numbers (without additional post-processing).</p>
+<p>Client requests:</p>
+<ol type="1">
+<li><p>Evaluate whether there are differences in the body mass of the nestlings as a function of <code>SEX</code> and <code>YEAR</code>.</p></li>
+<li><p>What is the best predictor of body mass at 14 days? wing or tarsus length? Is it different for males and females?</p></li>
+<li><p>Previous studies mention that the tarsus length at 14 days is not sex dependent, and that it is on average larger than 20 mm. Treating each nestling as an independent sampling unit, test whether you have evidence to believe that the current population might be different.</p></li>
+</ol>
+<section id="client-analysis-1" class="level3">
+<h3 class="anchored" data-anchor-id="client-analysis-1">Client analysis</h3>
+<p>Add your analysis to answer the client’s questions here</p>
+</section>
+<section id="reproduced-analysis-1" class="level3">
+<h3 class="anchored" data-anchor-id="reproduced-analysis-1">Reproduced analysis</h3>
+<p>Add your analysis to reproduce the original results here</p>
+</section>
+<section id="independent-analysis-1" class="level3">
+<h3 class="anchored" data-anchor-id="independent-analysis-1">Independent analysis</h3>
+<p>Add your analysis to answer a question of yours here</p>
+</section>
+</section>
+<section id="dataset-3---bioluminescent-squids" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-3---bioluminescent-squids">Dataset 3 - Bioluminescent squids</h2>
+<p>Folder: <code>Otjacquesetal2024</code></p>
+<p>Publication: <span class="citation" data-cites="Otjacques2025">Otjacques <em>et al.</em> (<a href="#ref-Otjacques2025" role="doc-biblioref">2025</a>)</span> Climate‐Driven Warming Disrupts the Symbiosis of Bobtail Squid <em>Euprymna scolopes</em> and the Luminous Bacterium <em>Vibrio fischeri</em></p>
+<p><img src="images/clipboard-1042527764.png" class="img-fluid"></p>
+<p>Data Source: <a href="http://doi.org/10.6084/m9.figshare.28408349" class="uri">http://doi.org/10.6084/m9.figshare.28408349</a></p>
+<p>Data details: <code>README.pdf</code></p>
+<p>Client requests:</p>
+<ol type="1">
+<li><p>Represent the lengths of the arm as a function of treatment (3 different temperatures) and of the female identity</p></li>
+<li><p>Are there differences on the arm length as a function of the female identity? what about of treatment? Is there an interaction between these two effects? Does <code>colonization</code> seem to have an effect</p></li>
+</ol>
+<section id="client-analysis-2" class="level3">
+<h3 class="anchored" data-anchor-id="client-analysis-2">Client analysis</h3>
+<p>Add your analysis to answer the client’s questions here</p>
+</section>
+<section id="reproduced-analysis-2" class="level3">
+<h3 class="anchored" data-anchor-id="reproduced-analysis-2">Reproduced analysis</h3>
+<p>Add your analysis to reproduce the original results here</p>
+</section>
+<section id="independent-analysis-2" class="level3">
+<h3 class="anchored" data-anchor-id="independent-analysis-2">Independent analysis</h3>
+<p>Add your analysis to answer a question of yours here</p>
+</section>
+</section>
+<section id="dataset-4---bats-and-wind-turbines" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-4---bats-and-wind-turbines">Dataset 4 - bats and wind turbines</h2>
+<p>Folder: <code>Larnoyetal2025</code></p>
+<p>Publication: <span class="citation" data-cites="Larnoy2025">(<a href="#ref-Larnoy2025" role="doc-biblioref"><strong>Larnoy2025?</strong></a>)</span> Minimizing aviation lighting duration reduces bat attraction to wind turbines</p>
+<p>This data comes from</p>
+<p><img src="images/clipboard-1352069803.png" class="img-fluid"></p>
+<p>sampling bat assemblages at wind turbine sites, as per the image below</p>
+<p><img src="images/clipboard-16772951.png" class="img-fluid"></p>
+<p>Data Source: <a href="https://zenodo.org/records/17454526" class="uri">https://zenodo.org/records/17454526</a></p>
+<p>Data details: At the zenodo.org data repository <a href="https://zenodo.org/records/17454526" class="uri">https://zenodo.org/records/17454526</a> you have a description of what the data columns correspond to</p>
+<p>Client requests:</p>
+<ol type="1">
+<li><p>What was the total number of bats detected? And those only for confidence scores larger than 0.5 (akin to probably it is a bat) and 0.5 (akin to almost sure it is a bat)? Calculate the proportion of potential false positives depending on the diferent confidence scores.</p></li>
+<li><p>Where there differences in the abundances of “myomys” and “myonat”, when taking into account the different altitude bands?</p></li>
+</ol>
+<section id="client-analysis-3" class="level3">
+<h3 class="anchored" data-anchor-id="client-analysis-3">Client analysis</h3>
+<p>Add your analysis to answer the client’s questions here</p>
+</section>
+<section id="reproduced-analysis-3" class="level3">
+<h3 class="anchored" data-anchor-id="reproduced-analysis-3">Reproduced analysis</h3>
+<p>Add your analysis to reproduce the original results here</p>
+</section>
+<section id="independent-analysis-3" class="level3">
+<h3 class="anchored" data-anchor-id="independent-analysis-3">Independent analysis</h3>
+<p>Add your analysis to answer a question of yours here</p>
+</section>
+</section>
+</section>
+<section id="contribute-with-new-datasets" class="level1">
+<h1>Contribute with new datasets</h1>
+<p>This document intends to list a pool of datasets that could be used to illustrate methods for courses on teaching stats to biologists. Do contribute with a dataset of your own. You can use the template below to do so.</p>
+<section id="dataset-template---what-is-this-data-in-3-4-words-max" class="level2">
+<h2 class="anchored" data-anchor-id="dataset-template---what-is-this-data-in-3-4-words-max">Dataset template - what is this data in 3-4 words max</h2>
+<p>Folder: <code>afolder</code></p>
+<p>Publication: <span class="citation" data-cites="reference">(<a href="#ref-reference" role="doc-biblioref"><strong>reference?</strong></a>)</span> The paper title</p>
+<p>This data comes from</p>
+<p><img src="images/animage.png" class="img-fluid"></p>
+<p>Data Source: <a href="https://adatarepository" class="uri">https://adatarepository</a></p>
+<p>Data details: add details here…</p>
+<p>Client requests:</p>
+<ol type="1">
+<li><p>Come up with 2 to 4 questions one client could ask about this dataset</p></li>
+<li><p>Here will go the second question. Add more numbers if you need them.</p></li>
+</ol>
+<section id="client-analysis-4" class="level3">
+<h3 class="anchored" data-anchor-id="client-analysis-4">Client analysis</h3>
+<p>Add your analysis to answer the client’s questions here</p>
+</section>
+<section id="reproduced-analysis-4" class="level3">
+<h3 class="anchored" data-anchor-id="reproduced-analysis-4">Reproduced analysis</h3>
+<p>Add your analysis to reproduce the original results here</p>
+</section>
+<section id="independent-analysis-4" class="level3">
+<h3 class="anchored" data-anchor-id="independent-analysis-4">Independent analysis</h3>
+<p>Add your analysis to answer a question of yours here</p>
+</section>
+</section>
+</section>
+<section id="references" class="level1 unnumbered">
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Otjacques2025" class="csl-entry" role="listitem">
+Otjacques, E., Jatico, B., Marques, T.A., Xavier, J.C., Ruby, E., McFall‐Ngai, M. &amp; Rosa, R. (2025). <a href="https://doi.org/10.1111/gcb.70243">Climate‐driven warming disrupts the symbiosis of bobtail squid <em>euprymna scolopes</em> and the luminous bacterium <em>vibrio fischeri</em></a>. <em>Global Change Biology</em>, <strong>31</strong>.
+</div>
+<div id="ref-Palsdottir2025" class="csl-entry" role="listitem">
+Pálsdóttir, A.E., Gill, J.A., Alves, J.A., Pálsson, S., Méndez, V., Þórisson, B. &amp; Gunnarsson, T.G. (2025). <a href="https://doi.org/10.1002/jav.03572">Effect of low‐traffic roads on abundance of ground‐nesting birds in sub‐arctic habitats</a>. <em>Journal of Avian Biology</em>, <strong>2025</strong>.
+</div>
+<div id="ref-Popovic2024" class="csl-entry" role="listitem">
+Popovic, G., Mason, T.J., Drobniak, S.M., Marques, T.A., Potts, J., Joo, R., Altwegg, R., Burns, C.C.I., McCarthy, M.A., Johnston, A., Nakagawa, S., McMillan, L., Devarajan, K., Taggart, P.L., Wunderlich, A., Mair, M., Martínez‐Lanfranco, J.A., Lagisz, M. &amp; Pottier, P. (2024). <a href="https://doi.org/10.1111/2041-210x.14270">Four principles for improved statistical ecology</a>. <em>Methods in Ecology and Evolution</em>.
+</div>
+<div id="ref-Silva2024" class="csl-entry" role="listitem">
+Silva, F.R. da, Gonçalves-Souza, T., Paterno, G.B., Provete, D.B. &amp; Vancine, M.H. (2024). <em><span class="nocase">Análises Ecológicas no R</span></em>. Nupeea. Retrieved from <a href="https://analises-ecologicas.netlify.app/">https://analises-ecologicas.netlify.app/</a>
+</div>
+<div id="ref-Ventura2025" class="csl-entry" role="listitem">
+Ventura, S., Liu, T., Broggi, J., Nilsson, J. &amp; Hegemann, A. (2025). <a href="https://doi.org/10.1002/jav.03529">Dimorphism from an early age: Sex differences in size and immune function in great tit nestlings</a>. <em>Journal of Avian Biology</em>, <strong>2025</strong>.
+</div>
+<div id="ref-Zuur2016" class="csl-entry" role="listitem">
+Zuur, A.F. &amp; Ieno, E.N. (2016). A protocol for conducting and presenting results of regression-type analyses. <em>Methods in Ecology and Evolution</em>, <strong>7</strong>, 636–645. Retrieved from <a href="http://dx.doi.org/10.1111/2041-210X.12577">http://dx.doi.org/10.1111/2041-210X.12577</a>
+</div>
+<div id="ref-Zuur2009" class="csl-entry" role="listitem">
+Zuur, A.F., Ieno, E.N. &amp; Elphick, C.S. (2009a). <a href="https://doi.org/10.1111/j.2041-210X.2009.00001.x">A protocol for data exploration to avoid common statistical problems</a>. <em>Methods in Ecology &amp; Evolution</em>, <strong>1</strong>, 3–14.
+</div>
+<div id="ref-Zuur2009a" class="csl-entry" role="listitem">
+Zuur, A.F., Ieno, E.N. &amp; Meesters, E.H.W.G. (2009b). <em><span class="nocase">A Beginner’s Guide to R</span></em> (R. Gentleman, K. Hornik &amp; G.G. Parmigiani, Eds.). Springer.
+</div>
+</div></section></div></main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
