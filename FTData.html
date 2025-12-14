@@ -9,7 +9,7 @@
 <meta name="author" content="Tiago A. Marques">
 <meta name="dcterms.date" content="2025-12-14">
 
-<title>A final practical integrating all the material in Ecologia Numérica</title>
+<title>An interface to several ecological datasets to be used for statistical analysis</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -117,15 +117,6 @@ div.csl-indent {
   <li><a href="#independent-analysis-3" id="toc-independent-analysis-3" class="nav-link" data-scroll-target="#independent-analysis-3">Independent analysis</a></li>
   </ul></li>
   </ul></li>
-  <li><a href="#contribute-with-new-datasets" id="toc-contribute-with-new-datasets" class="nav-link" data-scroll-target="#contribute-with-new-datasets">Contribute with new datasets</a>
-  <ul class="collapse">
-  <li><a href="#dataset-template---what-is-this-data-in-3-4-words-max" id="toc-dataset-template---what-is-this-data-in-3-4-words-max" class="nav-link" data-scroll-target="#dataset-template---what-is-this-data-in-3-4-words-max">Dataset template - what is this data in 3-4 words max</a>
-  <ul class="collapse">
-  <li><a href="#client-analysis-4" id="toc-client-analysis-4" class="nav-link" data-scroll-target="#client-analysis-4">Client analysis</a></li>
-  <li><a href="#reproduced-analysis-4" id="toc-reproduced-analysis-4" class="nav-link" data-scroll-target="#reproduced-analysis-4">Reproduced analysis</a></li>
-  <li><a href="#independent-analysis-4" id="toc-independent-analysis-4" class="nav-link" data-scroll-target="#independent-analysis-4">Independent analysis</a></li>
-  </ul></li>
-  </ul></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="FTData.docx"><i class="bi bi-file-word"></i>MS Word</a></li><li><a href="FTData.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
@@ -134,7 +125,8 @@ div.csl-indent {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">A final practical integrating all the material in Ecologia Numérica</h1>
+<h1 class="title">An interface to several ecological datasets to be used for statistical analysis</h1>
+<p class="subtitle lead">The is FTdata for TAM’s course on Ecologia Numérica at FCUL</p>
 </div>
 
 
@@ -179,8 +171,8 @@ div.csl-indent {
 <p>There might be outputs that look better on HTML. If that is the case you can add a note stating so, like the one below (try clicking on the dots to see what each of the 3 points are; try to adapt this code to represent some additional data):</p>
 <div class="cell">
 <div class="cell-output-display">
-<div class="leaflet html-widget html-fill-item" id="htmlwidget-32812cf643031d7c64bc" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-32812cf643031d7c64bc">{"x":{"options":{"crs":{"crsClass":"L.CRS.EPSG3857","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addTiles","args":["https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",null,null,{"minZoom":0,"maxZoom":18,"tileSize":256,"subdomains":"abc","errorTileUrl":"","tms":false,"noWrap":false,"zoomOffset":0,"zoomReverse":false,"opacity":1,"zIndex":1,"detectRetina":false,"attribution":"&copy; <a href=\"https://openstreetmap.org/copyright/\">OpenStreetMap<\/a>,  <a href=\"https://opendatacommons.org/licenses/odbl/\">ODbL<\/a>"}]},{"method":"addCircleMarkers","args":[[38.722,38.757,38.705716],[-9.130000000000001,-9.156000000000001,-9.202297],5,null,null,{"interactive":true,"className":"","stroke":true,"color":["blue","green","purple"],"weight":5,"opacity":0.5,"fill":true,"fillColor":["blue","green","purple"],"fillOpacity":0.2},null,null,["Lisboa","FCUL","Rímel foi encontrado aqui!"],null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]}],"limits":{"lat":[38.705716,38.757],"lng":[-9.202297,-9.130000000000001]}},"evals":[],"jsHooks":[]}</script>
+<div class="leaflet html-widget html-fill-item" id="htmlwidget-829ffd6d3c98ee8e13f6" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-829ffd6d3c98ee8e13f6">{"x":{"options":{"crs":{"crsClass":"L.CRS.EPSG3857","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addTiles","args":["https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",null,null,{"minZoom":0,"maxZoom":18,"tileSize":256,"subdomains":"abc","errorTileUrl":"","tms":false,"noWrap":false,"zoomOffset":0,"zoomReverse":false,"opacity":1,"zIndex":1,"detectRetina":false,"attribution":"&copy; <a href=\"https://openstreetmap.org/copyright/\">OpenStreetMap<\/a>,  <a href=\"https://opendatacommons.org/licenses/odbl/\">ODbL<\/a>"}]},{"method":"addCircleMarkers","args":[[38.722,38.757,38.705716],[-9.130000000000001,-9.156000000000001,-9.202297],5,null,null,{"interactive":true,"className":"","stroke":true,"color":["blue","green","purple"],"weight":5,"opacity":0.5,"fill":true,"fillColor":["blue","green","purple"],"fillOpacity":0.2},null,null,["Lisboa","FCUL","Rímel foi encontrado aqui!"],null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]}],"limits":{"lat":[38.705716,38.757],"lng":[-9.202297,-9.130000000000001]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <p>note: the image above only shows up as a dynamic-zoomable image in the HTML version.</p>
@@ -318,36 +310,6 @@ div.csl-indent {
 </section>
 <section id="independent-analysis-3" class="level3">
 <h3 class="anchored" data-anchor-id="independent-analysis-3">Independent analysis</h3>
-<p>Add your analysis to answer a question of yours here</p>
-</section>
-</section>
-</section>
-<section id="contribute-with-new-datasets" class="level1">
-<h1>Contribute with new datasets</h1>
-<p>This document intends to list a pool of datasets that could be used to illustrate methods for courses on teaching stats to biologists. Do contribute with a dataset of your own. You can use the template below to do so.</p>
-<section id="dataset-template---what-is-this-data-in-3-4-words-max" class="level2">
-<h2 class="anchored" data-anchor-id="dataset-template---what-is-this-data-in-3-4-words-max">Dataset template - what is this data in 3-4 words max</h2>
-<p>Folder: <code>afolder</code></p>
-<p>Publication: <span class="citation" data-cites="reference">(<a href="#ref-reference" role="doc-biblioref"><strong>reference?</strong></a>)</span> The paper title</p>
-<p>This data comes from</p>
-<p><img src="images/animage.png" class="img-fluid"></p>
-<p>Data Source: <a href="https://adatarepository" class="uri">https://adatarepository</a></p>
-<p>Data details: add details here…</p>
-<p>Client requests:</p>
-<ol type="1">
-<li><p>Come up with 2 to 4 questions one client could ask about this dataset</p></li>
-<li><p>Here will go the second question. Add more numbers if you need them.</p></li>
-</ol>
-<section id="client-analysis-4" class="level3">
-<h3 class="anchored" data-anchor-id="client-analysis-4">Client analysis</h3>
-<p>Add your analysis to answer the client’s questions here</p>
-</section>
-<section id="reproduced-analysis-4" class="level3">
-<h3 class="anchored" data-anchor-id="reproduced-analysis-4">Reproduced analysis</h3>
-<p>Add your analysis to reproduce the original results here</p>
-</section>
-<section id="independent-analysis-4" class="level3">
-<h3 class="anchored" data-anchor-id="independent-analysis-4">Independent analysis</h3>
 <p>Add your analysis to answer a question of yours here</p>
 </section>
 </section>

@@ -1,0 +1,83 @@
+---
+title: "Dataset Template"
+subtitle: "for inclusion on FTData"
+author: "Your name goes here"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+format:
+  docx: 
+    toc: true
+    toc_depth: '3'
+  html:
+    fig_caption: yes
+    force_captions: yes
+    highlight: pygments
+    number_sections: yes
+    theme: cerulean
+    toc: true
+    toc_depth: 3
+    toc_float: yes
+  pdf:
+    toc: true
+    toc_depth: '3'
+execute:
+  echo: false
+csl: mee.csl
+bibliography: ftdata.bib
+---
+
+\newpage
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(cache = FALSE)
+```
+
+```{r,echo=FALSE,message=FALSE,warning=FALSE,cache=FALSE}
+library(readxl)
+library(knitr)
+library(kableExtra)
+library(sf)
+library(dsims)
+library(Distance)
+library(lubridate)
+options(knitr.kable.NA = "")
+library(leaflet)
+library(mapview)
+```
+
+# Contribute with new datasets
+
+FTdata intends to list a pool of datasets that could be used to illustrate methods for courses on teaching stats to biologists. Do contribute with a dataset of your own. You can use the template below to do so.
+
+## Dataset template - what is this data in 3-4 words max
+
+Folder: `afolder`
+
+Publication: @reference The paper title
+
+This data comes from
+
+![](images/animage.png)
+
+Data Source: <https://adatarepository>
+
+Data details: add details here...
+
+Client requests:
+
+1.  Come up with 2 to 4 questions one client could ask about this dataset
+
+2.  Here will go the second question. Add more numbers if you need them.
+
+### Client analysis
+
+Add your analysis to answer the client's questions here
+
+### Reproduced analysis
+
+Add your analysis to reproduce the original results here
+
+### Independent analysis
+
+Add your analysis to answer a question of yours here
+
+# References

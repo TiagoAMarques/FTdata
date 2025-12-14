@@ -1,6 +1,6 @@
 ---
-title: "A final practical integrating all the material in Ecologia Numérica"
-subtitle: ""
+title: "An interface to several ecological datasets to be used for statistical analysis"
+subtitle: "The is FTdata for TAM's course on Ecologia Numérica at FCUL"
 author: "Tiago A. Marques"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 format:
@@ -244,40 +244,5 @@ Add your analysis to reproduce the original results here
 
 Add your analysis to answer a question of yours here
 
-# Contribute with new datasets
-
-This document intends to list a pool of datasets that could be used to illustrate methods for courses on teaching stats to biologists. Do contribute with a dataset of your own. You can use the template below to do so.
-
-## Dataset template - what is this data in 3-4 words max
-
-Folder: `afolder`
-
-Publication: @reference The paper title
-
-This data comes from
-
-![](images/animage.png)
-
-Data Source: <https://adatarepository>
-
-Data details: add details here...
-
-Client requests:
-
-1.  Come up with 2 to 4 questions one client could ask about this dataset
-
-2.  Here will go the second question. Add more numbers if you need them.
-
-### Client analysis
-
-Add your analysis to answer the client's questions here
-
-### Reproduced analysis
-
-Add your analysis to reproduce the original results here
-
-### Independent analysis
-
-Add your analysis to answer a question of yours here
 
 # References
