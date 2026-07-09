@@ -54,9 +54,9 @@ Folder: `afolder`
 
 Publication: @reference The paper title
 
-This data comes from
+This data comes from (replace image below with a screenshot from the paper where the data comes from, or a suitable image to ilustrate the paper's topic)
 
-![](images/animage.png)
+![](images/fourprinciples.png)
 
 Data Source: <https://adatarepository>
 
