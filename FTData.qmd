@@ -1,6 +1,6 @@
 ---
 title: "An interface to several ecological datasets to be used for statistical analysis"
-subtitle: "The is FTdata for TAM's course on Ecologia Numérica at FCUL"
+subtitle: "A possible assignment in Ecological Statistics"
 author: "Tiago A. Marques"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 format:
@@ -50,7 +50,7 @@ For this file to be compiled you need first to have in the same folder as the te
 
 -   file `ftdata.bib`: the file containing the references to cite
 
--   file `meecsl`: the file containing the reference formatting style
+-   file `mee.csl`: the file containing the reference formatting style
 
 -   folder `images`: a folder where images to be used are located
 
@@ -60,7 +60,7 @@ For this file to be compiled you need first to have in the same folder as the te
 
 Your .Rmd file should be named as `TiaMar11111.Rmd` where you replace "Tia" by the first 3 letters of your first name, "Mar" with the first 3 letters of your surname, and "11111" with your student number.
 
-You should compile the file to output being Word. so that feedback can then be provided, if requested, with "track changes".
+You should compile the file to output being Word, so that feedback can then be provided, if requested, with "track changes".
 
 There might be outputs that look better on HTML. If that is the case you can add a note stating so, like the one below (try clicking on the dots to see what each of the 3 points are; try to adapt this code to represent some additional data):
 
@@ -76,9 +76,15 @@ m
 
 note: the image above only shows up as a dynamic-zoomable image in the HTML version.
 
+# Version control
+
+You should always work from the newest version of this document, which will be hosted at <https://github.com/TiagoAMarques/FTdata>. Download all the repository content as in the screenshot below and off you go! 
+
+![](images/clipboard-36577673.png)
+
 # Introduction
 
-This final assignment serves the purpose of simulating what could be a set of analyses conducted by a statistical ecologist, perhaps a person that has not collected the data but needs to analyze it in an ecological context. Even if in general the best studies are the ones that you can plan, collect the data and implement the analysis, in a real-life setting this can happen frequently, either because you are working with data from collaborators, because you want to analysise data that was published by others, etc
+This assignment serves the purpose of simulating what could be a set of analyses conducted by a statistical ecologist, perhaps a person that has not collected the data but needs to analyze it in an ecological context. Even if in general the best studies are the ones that you can plan, collect the data and implement the analysis, in a real-life setting this can happen frequently, either because you are working with data from collaborators, because you want to analysise data that was published by others, etc
 
 We could imagine that you are a one person consultancy named EcoStatsRus. EcoStatsRus receives research contracts from clients, and has to deal with them as they come in.
 
@@ -243,6 +249,5 @@ Add your analysis to reproduce the original results here
 ### Independent analysis
 
 Add your analysis to answer a question of yours here
-
 
 # References
